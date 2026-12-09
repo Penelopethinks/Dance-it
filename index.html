@@ -285,8 +285,23 @@ hr{border:0;border-top:1px solid var(--border);margin:17px 0}
           <div class="field"><label>What did you practice?</label><input id="practiceWhat" required placeholder="e.g. Competition solo, lyrical routine"></div>
           <div class="field"><label>Dance</label><select id="practiceDance"><option value="">General practice / not assigned</option></select></div>
           <div class="form-grid">
-            <div class="field"><label>Duration (minutes)</label><input id="practiceDuration" type="number" min="1" max="600" required placeholder="45"></div>
-            <div class="field"><label>Date</label><input id="practiceDate" type="date" required></div>
+            <div class="field"><label>Practice date</label><input id="practiceDate" type="date" required></div>
+            <div class="field"><label>Start time</label><input id="practiceStart" type="time" required></div>
+            <div class="field"><label>End time</label><input id="practiceEnd" type="time" required></div>
+          </div>
+          <div class="field">
+            <label>Repeat practice</label>
+            <select id="practiceRepeat">
+              <option value="none">Does not repeat</option>
+              <option value="daily">Every day</option>
+              <option value="weekly">Every week (same day)</option>
+              <option value="weekdays">Every weekday (Mon–Fri)</option>
+            </select>
+          </div>
+          <div class="field" id="practiceRepeatUntilWrap" style="display:none">
+            <label>Repeat until</label>
+            <input id="practiceRepeatUntil" type="date">
+            <small class="muted">The last date the practice should be added.</small>
           </div>
           <div class="field"><label>What was your main focus?</label><select id="practiceFocus"><option>Technique</option><option>Choreography</option><option>Performance quality</option><option>Timing and musicality</option><option>Flexibility and strength</option><option>Cleaning details</option><option>Full run-through</option><option>Other</option></select></div>
           <div class="field"><label>How did it go?</label><select id="practiceFeeling"><option>Great</option><option>Good</option><option>Making progress</option><option>Challenging</option><option>Needs more work</option></select></div>
@@ -585,18 +600,67 @@ function renderPractice(){
   const total=data.practices.reduce((s,p)=>s+Number(p.duration||0),0);
   document.getElementById("practiceTotal").textContent=data.practices.length;
   document.getElementById("practiceTotalMinutes").textContent=total;
-  const list=[...data.practices].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8);
+  const list=[...data.practices].sort((a,b)=>b.date.localeCompare(a.date)||(b.startTime||"").localeCompare(a.startTime||"")).slice(0,8);
   document.getElementById("practiceHistory").innerHTML=list.length?list.map(p=>practiceHTML(p)).join(""):'<div class="empty">No sessions recorded yet.</div>';
-  document.getElementById("practiceDate").value=localDate(new Date());
+  const date=document.getElementById("practiceDate");
+  if(!date.value)date.value=localDate(new Date());
 }
 function practiceHTML(p){
   const dance=data.dances.find(d=>d.id===p.danceId);
-  return `<div class="list-item"><div class="list-top"><span class="list-title">${escapeHTML(p.what)}</span><span class="tag">${p.duration} min</span></div><div class="list-sub">${formatDate(p.date)} · ${escapeHTML(p.focus)} · ${escapeHTML(p.feeling||"")}${dance?"<br>Dance: "+escapeHTML(dance.name):""}</div>${p.next?`<div class="list-sub">Next focus: ${escapeHTML(p.next)}</div>`:""}${p.notes?`<div class="list-sub">${escapeHTML(p.notes)}</div>`:""}<div class="btn-row" style="margin-top:9px"><button class="btn small danger" onclick="deletePractice('${p.id}')">Delete</button></div></div>`;
+  const timeLabel=p.startTime&&p.endTime?`${formatTime(p.startTime)} – ${formatTime(p.endTime)} · `:"";
+  const repeatLabel=p.repeatGroup?"<br><span class='tag'>Repeated practice</span>":"";
+  return `<div class="list-item"><div class="list-top"><span class="list-title">${escapeHTML(p.what)}</span><span class="tag">${p.duration||0} min</span></div><div class="list-sub">${formatDate(p.date)} · ${timeLabel}${escapeHTML(p.focus)} · ${escapeHTML(p.feeling||"")}${dance?"<br>Dance: "+escapeHTML(dance.name):""}${repeatLabel}</div>${p.next?`<div class="list-sub">Next focus: ${escapeHTML(p.next)}</div>`:""}${p.notes?`<div class="list-sub">${escapeHTML(p.notes)}</div>`:""}<div class="btn-row" style="margin-top:9px"><button class="btn small danger" onclick="deletePractice('${p.id}')">Delete</button></div></div>`;
 }
+function formatTime(value){
+  if(!value)return "";
+  const [hour,minute]=value.split(":").map(Number);
+  return new Date(2000,0,1,hour,minute).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});
+}
+const repeatSelect=document.getElementById("practiceRepeat");
+repeatSelect.addEventListener("change",()=>{
+  const repeating=repeatSelect.value!=="none";
+  document.getElementById("practiceRepeatUntilWrap").style.display=repeating?"block":"none";
+  const start=document.getElementById("practiceDate").value||localDate(new Date());
+  document.getElementById("practiceRepeatUntil").min=start;
+  if(repeating&&!document.getElementById("practiceRepeatUntil").value){
+    const end=new Date(start+"T12:00:00");end.setDate(end.getDate()+28);
+    document.getElementById("practiceRepeatUntil").value=localDate(end);
+  }
+});
+document.getElementById("practiceDate").addEventListener("change",()=>{
+  document.getElementById("practiceRepeatUntil").min=document.getElementById("practiceDate").value;
+});
 document.getElementById("practiceForm").addEventListener("submit",e=>{
   e.preventDefault();
-  data.practices.push({id:crypto.randomUUID(),what:document.getElementById("practiceWhat").value.trim(),danceId:document.getElementById("practiceDance").value,duration:Number(document.getElementById("practiceDuration").value),date:document.getElementById("practiceDate").value,focus:document.getElementById("practiceFocus").value,feeling:document.getElementById("practiceFeeling").value,next:document.getElementById("practiceNext").value.trim(),notes:document.getElementById("practiceNotes").value.trim()});
-  e.target.reset();document.getElementById("practiceDate").value=localDate(new Date());saveData();toast("Practice session saved");
+  const startDate=document.getElementById("practiceDate").value;
+  const startTime=document.getElementById("practiceStart").value;
+  const endTime=document.getElementById("practiceEnd").value;
+  const startMinutes=Number(startTime.slice(0,2))*60+Number(startTime.slice(3,5));
+  const endMinutes=Number(endTime.slice(0,2))*60+Number(endTime.slice(3,5));
+  if(endMinutes<=startMinutes){toast("End time must be after start time");return}
+  const repeat=document.getElementById("practiceRepeat").value;
+  const until=repeat==="none"?startDate:document.getElementById("practiceRepeatUntil").value;
+  if(repeat!=="none"&&(!until||until<startDate)){toast("Choose a repeat-until date on or after the practice date");return}
+  const base={what:document.getElementById("practiceWhat").value.trim(),danceId:document.getElementById("practiceDance").value,duration:endMinutes-startMinutes,startTime,endTime,focus:document.getElementById("practiceFocus").value,feeling:document.getElementById("practiceFeeling").value,next:document.getElementById("practiceNext").value.trim(),notes:document.getElementById("practiceNotes").value.trim()};
+  const group=repeat==="none"?null:crypto.randomUUID();
+  const cursor=new Date(startDate+"T12:00:00");
+  const last=new Date(until+"T12:00:00");
+  let added=0;
+  while(cursor<=last){
+    const day=cursor.getDay();
+    const matches=repeat==="none"||repeat==="daily"||(repeat==="weekly"&&added===0?true:repeat==="weekly"&&day===new Date(startDate+"T12:00:00").getDay())||(repeat==="weekdays"&&day>=1&&day<=5);
+    if(matches){
+      data.practices.push({id:crypto.randomUUID(),...base,date:localDate(cursor),repeatGroup:group});
+      added++;
+      if(repeat==="none")break;
+    }
+    cursor.setDate(cursor.getDate()+1);
+  }
+  e.target.reset();
+  document.getElementById("practiceDate").value=localDate(new Date());
+  document.getElementById("practiceRepeat").value="none";
+  document.getElementById("practiceRepeatUntilWrap").style.display="none";
+  saveData();toast(added===1?"Practice session saved":added+" repeated practices added");
 });
 function deletePractice(id){
   if(!confirm("Delete this practice session?"))return;
