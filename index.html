@@ -1,0 +1,770 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101318">
+<title>Dance it</title>
+<style>
+:root {
+  --bg:#101318;
+  --sidebar:#141a21;
+  --panel:#1b222b;
+  --panel2:#202a35;
+  --border:#303b48;
+  --accent:#8195ab;
+  --accent2:#c5d0db;
+  --text:#f0f3f7;
+  --muted:#96a2af;
+  --danger:#d4777d;
+  --success:#83b69b;
+  --radius:16px;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Inter,Segoe UI,Arial,sans-serif;
+  min-height:100vh;
+}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.app{display:flex;min-height:100vh}
+.sidebar{
+  width:245px;background:var(--sidebar);border-right:1px solid var(--border);
+  padding:28px 17px;position:fixed;inset:0 auto 0 0;display:flex;
+  flex-direction:column;z-index:10;
+}
+.brand{padding:0 12px 30px}
+.brand-name{font-size:25px;font-weight:750;letter-spacing:-1px}
+.brand-name span{color:var(--accent2)}
+.brand-sub{font-size:11px;color:var(--muted);letter-spacing:2px;margin-top:5px}
+.nav-label{font-size:10px;color:#718090;letter-spacing:1.7px;padding:13px 12px 8px}
+.nav-btn{
+  width:100%;border:0;background:transparent;color:var(--muted);
+  padding:12px;border-radius:10px;text-align:left;display:flex;gap:12px;
+  align-items:center;margin:2px 0;font-size:13px;transition:.2s;
+}
+.nav-btn:hover,.nav-btn.active{background:var(--panel2);color:var(--text)}
+.nav-btn.active{box-shadow:inset 3px 0 var(--accent2)}
+.nav-icon{width:19px;text-align:center;color:var(--accent2);font-size:15px}
+.sidebar-bottom{margin-top:auto;padding:15px 12px;border-top:1px solid var(--border)}
+.sidebar-bottom small{color:var(--muted);font-size:11px}
+.main{margin-left:245px;width:calc(100% - 245px);padding:35px 42px 60px;max-width:1600px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px}
+.eyebrow{font-size:10px;color:var(--accent2);letter-spacing:2px;text-transform:uppercase}
+h1{font-size:30px;letter-spacing:-.8px;margin:7px 0 5px}
+.subtitle{color:var(--muted);font-size:13px}
+.today-label{font-size:12px;color:var(--muted);text-align:right}
+.page{display:none}
+.page.active{display:block}
+.grid{display:grid;gap:17px}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:20px}
+.card{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:var(--radius);padding:20px;min-width:0;
+}
+.stat-label{font-size:11px;color:var(--muted);letter-spacing:.5px}
+.stat-value{font-size:29px;font-weight:700;margin:12px 0 5px}
+.stat-note{font-size:11px;color:var(--muted)}
+.card-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px}
+.card-heading h2,.card-heading h3{margin:0;font-size:15px;font-weight:650}
+.card-heading small{color:var(--muted);font-size:11px}
+.two-col{grid-template-columns:1.25fr .85fr}
+.three-col{grid-template-columns:repeat(3,minmax(0,1fr))}
+.section-gap{margin-top:18px}
+.btn{
+  border:1px solid var(--border);background:var(--panel2);color:var(--text);
+  border-radius:9px;padding:10px 14px;font-size:12px;font-weight:600;
+  transition:.2s;
+}
+.btn:hover{border-color:var(--accent);background:#293542}
+.btn.primary{background:var(--accent);color:#101820;border-color:var(--accent);font-weight:750}
+.btn.primary:hover{background:var(--accent2)}
+.btn.danger{color:var(--danger);border-color:#65434a}
+.btn.small{padding:7px 10px;font-size:11px}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap}
+.field{margin-bottom:14px}
+.field label{display:block;color:var(--muted);font-size:11px;margin-bottom:7px}
+.field input,.field select,.field textarea{
+  width:100%;background:#131a22;border:1px solid var(--border);
+  color:var(--text);border-radius:9px;padding:11px 12px;outline:none;
+  font-size:12px;
+}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent)}
+.field textarea{resize:vertical;min-height:85px}
+.field input[type="range"]{padding:0;accent-color:var(--accent)}
+.field input[type="file"]{padding:9px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 13px}
+.full{grid-column:1/-1}
+.progress-track{height:7px;background:#303b48;border-radius:20px;overflow:hidden}
+.progress-fill{height:100%;background:var(--accent);border-radius:20px}
+.muted{color:var(--muted)}
+.empty{padding:27px;text-align:center;color:var(--muted);font-size:12px;border:1px dashed var(--border);border-radius:12px}
+.item-list{display:flex;flex-direction:column;gap:10px}
+.list-item{padding:13px;background:#151c24;border:1px solid var(--border);border-radius:11px}
+.list-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.list-title{font-size:13px;font-weight:650}
+.list-sub{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.5}
+.tag{display:inline-block;font-size:10px;padding:5px 8px;border-radius:20px;background:#293542;color:var(--accent2);white-space:nowrap}
+.tag.green{color:var(--success);background:#1c3029}
+.tag.red{color:var(--danger);background:#38252a}
+.tag.gold{color:#d8bd88;background:#332d22}
+hr{border:0;border-top:1px solid var(--border);margin:17px 0}
+.countdown{
+  background:linear-gradient(120deg,#222e3b,#18212b);
+  border:1px solid #3a4858;border-radius:var(--radius);
+  padding:23px;display:flex;justify-content:space-between;align-items:center;gap:15px;
+  margin-bottom:18px;
+}
+.countdown-number{font-size:38px;font-weight:750;letter-spacing:-2px}
+.countdown-label{font-size:11px;color:var(--muted);margin-top:3px}
+.countdown-right{text-align:right}
+.countdown-right strong{font-size:14px}
+.countdown-right p{font-size:11px;color:var(--muted);margin:6px 0 0}
+.calendar-toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px;gap:10px}
+.calendar-toolbar h2{font-size:17px;margin:0}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.calendar-day-name{text-align:center;color:var(--muted);font-size:10px;padding:9px 0}
+.day{
+  background:#151c24;border:1px solid var(--border);border-radius:9px;
+  min-height:78px;padding:8px 7px;text-align:left;color:var(--text);
+}
+.day:hover{border-color:var(--accent)}
+.day.other{opacity:.35}
+.day.selected{border-color:var(--accent2);background:#273442}
+.day.today .day-num{color:var(--accent2);font-weight:800}
+.day-num{font-size:11px}
+.day-dots{display:flex;gap:3px;flex-wrap:wrap;margin-top:8px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--accent2)}
+.dot.competition{background:#d8bd88}
+.dot.performance{background:#83b69b}
+.dot.rehearsal{background:#9c8bc4}
+.dot.class{background:#7da9c8}
+.event-detail{margin-top:17px}
+.costume-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.costume-card{background:#151c24;border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.costume-photo{height:155px;background:#202a35;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px;overflow:hidden}
+.costume-photo img{width:100%;height:100%;object-fit:cover}
+.costume-info{padding:13px}
+.costume-info h3{font-size:13px;margin:0 0 6px}
+.costume-info p{font-size:11px;color:var(--muted);line-height:1.5;margin:5px 0}
+.chart{display:flex;align-items:flex-end;gap:10px;height:160px;padding:15px 4px 0}
+.chart-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;justify-content:flex-end}
+.chart-bar-wrap{height:115px;width:100%;display:flex;align-items:flex-end}
+.chart-bar{width:100%;background:linear-gradient(to top,#657b92,#aebdcb);border-radius:5px 5px 2px 2px;min-height:2px}
+.chart-label{font-size:10px;color:var(--muted)}
+.chart-value{font-size:9px;color:var(--muted)}
+.history-row{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--border);font-size:11px}
+.history-row:last-child{border-bottom:0}
+.modal-backdrop{display:none;position:fixed;inset:0;background:#05080dcc;z-index:30;align-items:center;justify-content:center;padding:18px}
+.modal-backdrop.show{display:flex}
+.modal{width:min(560px,100%);max-height:90vh;overflow:auto;background:var(--panel);border:1px solid var(--border);border-radius:17px;padding:23px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.modal-head h2{font-size:17px;margin:0}
+.close{background:none;border:0;color:var(--muted);font-size:23px}
+.mobile-nav{display:none}
+.toast{position:fixed;bottom:25px;right:25px;background:#293542;border:1px solid var(--accent);padding:12px 17px;border-radius:10px;font-size:12px;z-index:50;display:none}
+@media(max-width:1050px){
+  .main{padding:28px 24px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .costume-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:700px){
+  .sidebar{display:none}
+  .main{margin:0;width:100%;padding:23px 15px 90px}
+  .topbar{margin-bottom:23px}
+  h1{font-size:26px}
+  .today-label{font-size:10px}
+  .two-col,.three-col{grid-template-columns:1fr}
+  .stats{gap:9px}
+  .card{padding:15px}
+  .stat-value{font-size:24px}
+  .countdown{padding:17px}
+  .countdown-number{font-size:31px}
+  .costume-grid{grid-template-columns:1fr 1fr}
+  .day{min-height:58px;padding:6px 4px}
+  .day-num{font-size:10px}
+  .calendar-grid{gap:3px}
+  .calendar-day-name{font-size:9px}
+  .mobile-nav{
+    display:flex;position:fixed;bottom:0;left:0;right:0;z-index:20;
+    background:#141a21;border-top:1px solid var(--border);
+    justify-content:space-around;padding:8px 3px calc(8px + env(safe-area-inset-bottom));
+  }
+  .mobile-nav button{background:none;border:0;color:var(--muted);font-size:9px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:5px}
+  .mobile-nav button.active{color:var(--accent2)}
+  .mobile-nav span{font-size:17px}
+  .form-grid{grid-template-columns:1fr}
+  .full{grid-column:auto}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-name">Dance <span>it.</span></div>
+    <div class="brand-sub">YOUR DANCE STUDIO</div>
+  </div>
+  <div class="nav-label">WORKSPACE</div>
+  <button class="nav-btn active" data-page="home"><span class="nav-icon">⌂</span>Overview</button>
+  <button class="nav-btn" data-page="practice"><span class="nav-icon">◷</span>Practice</button>
+  <button class="nav-btn" data-page="dances"><span class="nav-icon">✳</span>My Dances</button>
+  <button class="nav-btn" data-page="calendar"><span class="nav-icon">▦</span>Dance Calendar</button>
+  <button class="nav-btn" data-page="costumes"><span class="nav-icon">◇</span>Costume Center</button>
+  <div class="nav-label">YOUR ACTIVITY</div>
+  <button class="nav-btn" data-page="progress"><span class="nav-icon">↗</span>Progress</button>
+  <div class="sidebar-bottom">
+    <small>DANCE IT · PERSONAL STUDIO</small>
+  </div>
+</aside>
+
+<main class="main">
+  <header class="topbar">
+    <div>
+      <div class="eyebrow" id="pageEyebrow">YOUR STUDIO</div>
+      <h1 id="pageTitle">Overview</h1>
+      <div class="subtitle" id="pageSubtitle">Your dance life, organized.</div>
+    </div>
+    <div class="today-label" id="todayLabel"></div>
+  </header>
+
+  <!-- HOME -->
+  <section class="page active" id="page-home">
+    <div class="countdown" id="countdown">
+      <div>
+        <div class="eyebrow">NEXT COMPETITION</div>
+        <div class="countdown-number" id="countNumber">—</div>
+        <div class="countdown-label" id="countLabel">Add a competition to your calendar</div>
+      </div>
+      <div class="countdown-right">
+        <strong id="countName">No competition scheduled</strong>
+        <p id="countDate">Your next goal will appear here.</p>
+      </div>
+    </div>
+    <div class="grid stats">
+      <div class="card"><div class="stat-label">TOTAL DANCES</div><div class="stat-value" id="statDances">0</div><div class="stat-note">In your dance collection</div></div>
+      <div class="card"><div class="stat-label">PRACTICE SESSIONS</div><div class="stat-value" id="statSessions">0</div><div class="stat-note">Sessions you've recorded</div></div>
+      <div class="card"><div class="stat-label">PRACTICE MINUTES</div><div class="stat-value" id="statMinutes">0</div><div class="stat-note">Total recorded time</div></div>
+      <div class="card"><div class="stat-label">DANCES COMPLETED</div><div class="stat-value" id="statCompleted">0</div><div class="stat-note">Marked 100% complete</div></div>
+    </div>
+    <div class="grid two-col">
+      <div class="card">
+        <div class="card-heading"><h2>Dance Progress</h2><button class="btn small" onclick="showPage('dances')">View dances</button></div>
+        <div id="homeDanceProgress" class="item-list"></div>
+      </div>
+      <div class="card">
+        <div class="card-heading"><h2>Coming Up</h2><button class="btn small" onclick="showPage('calendar')">Open calendar</button></div>
+        <div id="homeUpcoming" class="item-list"></div>
+      </div>
+    </div>
+    <div class="grid two-col section-gap">
+      <div class="card">
+        <div class="card-heading"><h2>Recent Practice</h2><button class="btn small" onclick="showPage('practice')">Log practice</button></div>
+        <div id="homePractice" class="item-list"></div>
+      </div>
+      <div class="card">
+        <div class="card-heading"><h2>Quick Actions</h2></div>
+        <div class="item-list">
+          <button class="btn" onclick="openDanceModal()">＋ Add a new dance</button>
+          <button class="btn" onclick="openEventModal()">＋ Add a calendar event</button>
+          <button class="btn" onclick="showPage('practice')">＋ Record a practice session</button>
+          <button class="btn" onclick="openCostumeModal()">＋ Add a costume</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRACTICE -->
+  <section class="page" id="page-practice">
+    <div class="grid two-col">
+      <div class="card">
+        <div class="card-heading"><h2>Record a Practice Session</h2><small>Save your progress</small></div>
+        <form id="practiceForm">
+          <div class="field"><label>What did you practice?</label><input id="practiceWhat" required placeholder="e.g. Competition solo, lyrical routine"></div>
+          <div class="field"><label>Dance</label><select id="practiceDance"><option value="">General practice / not assigned</option></select></div>
+          <div class="form-grid">
+            <div class="field"><label>Duration (minutes)</label><input id="practiceDuration" type="number" min="1" max="600" required placeholder="45"></div>
+            <div class="field"><label>Date</label><input id="practiceDate" type="date" required></div>
+          </div>
+          <div class="field"><label>What was your main focus?</label><select id="practiceFocus"><option>Technique</option><option>Choreography</option><option>Performance quality</option><option>Timing and musicality</option><option>Flexibility and strength</option><option>Cleaning details</option><option>Full run-through</option><option>Other</option></select></div>
+          <div class="field"><label>How did it go?</label><select id="practiceFeeling"><option>Great</option><option>Good</option><option>Making progress</option><option>Challenging</option><option>Needs more work</option></select></div>
+          <div class="field"><label>What do you want to focus on next time?</label><input id="practiceNext" placeholder="Your next practice goal"></div>
+          <div class="field"><label>Extra notes</label><textarea id="practiceNotes" placeholder="Corrections, things to remember, or improvements..."></textarea></div>
+          <button class="btn primary" type="submit">Save Practice Session</button>
+        </form>
+      </div>
+      <div class="card">
+        <div class="card-heading"><h2>Practice Summary</h2></div>
+        <div class="grid stats" style="grid-template-columns:1fr 1fr">
+          <div><div class="stat-label">SESSIONS</div><div class="stat-value" id="practiceTotal">0</div></div>
+          <div><div class="stat-label">MINUTES</div><div class="stat-value" id="practiceTotalMinutes">0</div></div>
+        </div>
+        <hr>
+        <div class="card-heading"><h3>Recent Sessions</h3></div>
+        <div id="practiceHistory" class="item-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DANCES -->
+  <section class="page" id="page-dances">
+    <div class="card">
+      <div class="card-heading"><div><h2>My Dances</h2><small>Keep track of every routine you're learning.</small></div><button class="btn primary" onclick="openDanceModal()">＋ Add Dance</button></div>
+      <div id="danceList" class="item-list"></div>
+    </div>
+  </section>
+
+  <!-- CALENDAR -->
+  <section class="page" id="page-calendar">
+    <div class="card">
+      <div class="calendar-toolbar">
+        <button class="btn small" onclick="changeMonth(-1)">← Previous</button>
+        <h2 id="monthTitle"></h2>
+        <div class="btn-row"><button class="btn small" onclick="changeMonth(1)">Next →</button><button class="btn primary small" onclick="openEventModal()">＋ Add Event</button></div>
+      </div>
+      <div class="calendar-grid" id="calendarGrid"></div>
+    </div>
+    <div class="card event-detail">
+      <div class="card-heading"><div><h2 id="selectedDateTitle">Selected Day</h2><small>Your events for this date</small></div><button class="btn small" onclick="openEventModal()">＋ Add Event</button></div>
+      <div id="selectedEvents" class="item-list"></div>
+    </div>
+  </section>
+
+  <!-- COSTUMES -->
+  <section class="page" id="page-costumes">
+    <div class="card">
+      <div class="card-heading"><div><h2>Costume Center</h2><small>Organize costumes, accessories, and details for each dance.</small></div><button class="btn primary" onclick="openCostumeModal()">＋ Add Costume</button></div>
+      <div id="costumeList" class="costume-grid"></div>
+    </div>
+    <div class="card section-gap">
+      <div class="card-heading"><h2>Costume Checklist</h2><small>Before your next performance</small></div>
+      <div id="costumeSummary" class="item-list"></div>
+    </div>
+  </section>
+
+  <!-- PROGRESS -->
+  <section class="page" id="page-progress">
+    <div class="grid stats">
+      <div class="card"><div class="stat-label">TOTAL PRACTICE</div><div class="stat-value" id="progressMinutes">0</div><div class="stat-note">Minutes recorded</div></div>
+      <div class="card"><div class="stat-label">SESSIONS</div><div class="stat-value" id="progressSessions">0</div><div class="stat-note">Practice entries</div></div>
+      <div class="card"><div class="stat-label">AVERAGE SESSION</div><div class="stat-value" id="progressAverage">0</div><div class="stat-note">Minutes per session</div></div>
+      <div class="card"><div class="stat-label">COMPLETED DANCES</div><div class="stat-value" id="progressCompleted">0</div><div class="stat-note">Routines at 100%</div></div>
+    </div>
+    <div class="grid two-col">
+      <div class="card">
+        <div class="card-heading"><h2>Weekly Practice</h2><small>Minutes per day · Last 7 days</small></div>
+        <div class="chart" id="weeklyChart"></div>
+      </div>
+      <div class="card">
+        <div class="card-heading"><h2>Dance Completion</h2></div>
+        <div id="progressDanceList" class="item-list"></div>
+      </div>
+    </div>
+    <div class="card section-gap">
+      <div class="card-heading"><h2>Practice History</h2><small>Your recorded sessions</small></div>
+      <div id="fullHistory" class="item-list"></div>
+    </div>
+  </section>
+</main>
+</div>
+
+<nav class="mobile-nav">
+  <button class="active" data-page="home"><span>⌂</span>Home</button>
+  <button data-page="practice"><span>◷</span>Practice</button>
+  <button data-page="dances"><span>✳</span>Dances</button>
+  <button data-page="calendar"><span>▦</span>Calendar</button>
+  <button data-page="costumes"><span>◇</span>Costumes</button>
+  <button data-page="progress"><span>↗</span>Progress</button>
+</nav>
+
+<!-- DANCE MODAL -->
+<div class="modal-backdrop" id="danceModal">
+ <div class="modal">
+  <div class="modal-head"><h2 id="danceModalTitle">Add a Dance</h2><button class="close" onclick="closeModal('danceModal')">×</button></div>
+  <form id="danceForm">
+   <input type="hidden" id="danceId">
+   <div class="field"><label>Dance Name</label><input id="danceName" required placeholder="e.g. Runaway"></div>
+   <div class="form-grid">
+    <div class="field"><label>Style</label><select id="danceStyle"><option>Jazz</option><option>Lyrical</option><option>Hip-Hop</option><option>Ballet</option><option>Tap</option><option>Contemporary</option><option>Musical Theatre</option><option>Other</option></select></div>
+    <div class="field"><label>Song / Music</label><input id="danceSong" placeholder="Song title"></div>
+   </div>
+   <div class="field"><label>Completion: <strong id="danceProgressValue">0%</strong></label><input id="danceProgress" type="range" min="0" max="100" value="0" oninput="document.getElementById('danceProgressValue').textContent=this.value+'%'"></div>
+   <div class="field"><label>Notes</label><textarea id="danceNotes" placeholder="Choreography notes, corrections, goals..."></textarea></div>
+   <div class="btn-row"><button class="btn primary" type="submit">Save Dance</button><button class="btn" type="button" onclick="closeModal('danceModal')">Cancel</button></div>
+  </form>
+ </div>
+</div>
+
+<!-- EVENT MODAL -->
+<div class="modal-backdrop" id="eventModal">
+ <div class="modal">
+  <div class="modal-head"><h2 id="eventModalTitle">Add Calendar Event</h2><button class="close" onclick="closeModal('eventModal')">×</button></div>
+  <form id="eventForm">
+   <input type="hidden" id="eventId">
+   <div class="field"><label>Event Name</label><input id="eventName" required placeholder="e.g. Saturday rehearsal"></div>
+   <div class="form-grid">
+    <div class="field"><label>Event Type</label><select id="eventType"><option>Class</option><option>Rehearsal</option><option>Competition</option><option>Performance</option><option>Audition</option><option>Workshop</option><option>Other</option></select></div>
+    <div class="field"><label>Date</label><input id="eventDate" type="date" required></div>
+    <div class="field"><label>Time</label><input id="eventTime" type="time"></div>
+    <div class="field"><label>Location</label><input id="eventLocation" placeholder="Studio, venue, etc."></div>
+   </div>
+   <div class="field"><label>Notes</label><textarea id="eventNotes" placeholder="What should you bring? Any details to remember?"></textarea></div>
+   <div class="btn-row"><button class="btn primary" type="submit">Save Event</button><button class="btn" type="button" onclick="closeModal('eventModal')">Cancel</button></div>
+  </form>
+ </div>
+</div>
+
+<!-- COSTUME MODAL -->
+<div class="modal-backdrop" id="costumeModal">
+ <div class="modal">
+  <div class="modal-head"><h2 id="costumeModalTitle">Add a Costume</h2><button class="close" onclick="closeModal('costumeModal')">×</button></div>
+  <form id="costumeForm">
+   <input type="hidden" id="costumeId">
+   <div class="field"><label>Costume Name</label><input id="costumeName" required placeholder="e.g. Blue lyrical costume"></div>
+   <div class="field"><label>Costume Photo</label><input id="costumePhoto" type="file" accept="image/*"><small class="muted">Photos are saved on this device in this browser.</small><div id="photoPreview" style="margin-top:9px"></div></div>
+   <div class="field"><label>Assigned Dance</label><select id="costumeDance"><option value="">Not assigned</option></select></div>
+   <div class="field"><label>Status</label><select id="costumeStatus"><option>Ready</option><option>Needs accessories</option><option>Needs alterations</option><option>Ordered</option><option>In progress</option></select></div>
+   <div class="field"><label>Accessories / Items Needed</label><textarea id="costumeAccessories" placeholder="Shoes, tights, hair pieces, jewelry..."></textarea></div>
+   <div class="field"><label>Notes</label><textarea id="costumeNotes" placeholder="Fit notes, where it is stored, reminders..."></textarea></div>
+   <div class="btn-row"><button class="btn primary" type="submit">Save Costume</button><button class="btn" type="button" onclick="closeModal('costumeModal')">Cancel</button></div>
+  </form>
+ </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORE_KEY = "danceItMidnightSilverV1";
+const DB_NAME = "DanceItPhotosV1";
+let data = {dances:[],events:[],practices:[],costumes:[]};
+let currentMonth = new Date();
+let selectedDate = localDate(new Date());
+let editingPhotoId = null;
+let pendingPhoto = null;
+let photoDB = null;
+
+function localDate(d){
+  const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),day=String(d.getDate()).padStart(2,"0");
+  return `${y}-${m}-${day}`;
+}
+function escapeHTML(v){
+  return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function loadData(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(STORE_KEY));
+    if(saved)data={...data,...saved};
+  }catch(e){console.warn("Could not load saved data",e)}
+}
+function saveData(){
+  localStorage.setItem(STORE_KEY,JSON.stringify(data));
+  renderAll();
+}
+function toast(msg){
+  const el=document.getElementById("toast");el.textContent=msg;el.style.display="block";
+  clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.style.display="none",2300);
+}
+function openModal(id){document.getElementById(id).classList.add("show")}
+function closeModal(id){document.getElementById(id).classList.remove("show")}
+function showPage(name){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.getElementById("page-"+name).classList.add("active");
+  document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
+  const titles={
+    home:["YOUR STUDIO","Overview","Your dance life, organized."],
+    practice:["YOUR TRAINING","Practice","Record your sessions and keep improving."],
+    dances:["YOUR ROUTINES","My Dances","Track every routine and its progress."],
+    calendar:["YOUR SCHEDULE","Dance Calendar","Keep classes, rehearsals, and events organized."],
+    costumes:["YOUR WARDROBE","Costume Center","Keep every costume and accessory in one place."],
+    progress:["YOUR DEVELOPMENT","Progress","See how your practice adds up."]
+  };
+  const t=titles[name];document.getElementById("pageEyebrow").textContent=t[0];
+  document.getElementById("pageTitle").textContent=t[1];document.getElementById("pageSubtitle").textContent=t[2];
+  if(name==="calendar")renderCalendar();
+  if(name==="costumes")renderCostumes();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+
+function renderAll(){
+  renderHome();renderPractice();renderDances();renderCalendar();renderCostumes();renderProgress();refreshDanceOptions();
+}
+function refreshDanceOptions(){
+  ["practiceDance","costumeDance"].forEach(id=>{
+    const el=document.getElementById(id),old=el.value;
+    const first=id==="practiceDance"?"<option value=''>General practice / not assigned</option>":"<option value=''>Not assigned</option>";
+    el.innerHTML=first+data.dances.map(d=>`<option value="${d.id}">${escapeHTML(d.name)}</option>`).join("");
+    el.value=old;
+  });
+}
+function renderHome(){
+  document.getElementById("statDances").textContent=data.dances.length;
+  document.getElementById("statSessions").textContent=data.practices.length;
+  document.getElementById("statMinutes").textContent=data.practices.reduce((s,p)=>s+Number(p.duration||0),0);
+  document.getElementById("statCompleted").textContent=data.dances.filter(d=>Number(d.progress)===100).length;
+  const dances=document.getElementById("homeDanceProgress");
+  dances.innerHTML=data.dances.length?data.dances.slice(0,5).map(d=>`
+    <div class="list-item"><div class="list-top"><span class="list-title">${escapeHTML(d.name)}</span><span class="tag">${Number(d.progress)||0}%</span></div>
+    <div class="progress-track" style="margin-top:10px"><div class="progress-fill" style="width:${Math.max(0,Math.min(100,Number(d.progress)||0))}%"></div></div></div>`).join(""):'<div class="empty">Your dances will appear here when you add them.</div>';
+  const upcoming=data.events.filter(e=>e.date>=localDate(new Date())).sort((a,b)=>(a.date+(a.time||"")).localeCompare(b.date+(b.time||""))).slice(0,4);
+  document.getElementById("homeUpcoming").innerHTML=upcoming.length?upcoming.map(e=>`
+    <div class="list-item"><div class="list-top"><span class="list-title">${escapeHTML(e.name)}</span><span class="tag">${escapeHTML(e.type)}</span></div><div class="list-sub">${formatDate(e.date)} ${e.time?"· "+escapeHTML(e.time):""}<br>${escapeHTML(e.location||"Location not added")}</div></div>`).join(""):'<div class="empty">No upcoming events. Add something to your calendar.</div>';
+  const recent=[...data.practices].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,3);
+  document.getElementById("homePractice").innerHTML=recent.length?recent.map(p=>`<div class="list-item"><div class="list-top"><span class="list-title">${escapeHTML(p.what)}</span><span class="tag">${p.duration} min</span></div><div class="list-sub">${formatDate(p.date)} · ${escapeHTML(p.focus)}</div></div>`).join(""):'<div class="empty">Your practice sessions will show up here.</div>';
+  renderCountdown();
+}
+function renderCountdown(){
+  const next=data.events.filter(e=>e.type==="Competition"&&e.date>=localDate(new Date())).sort((a,b)=>a.date.localeCompare(b.date))[0];
+  if(!next){
+    document.getElementById("countNumber").textContent="—";
+    document.getElementById("countLabel").textContent="Add a competition to your calendar";
+    document.getElementById("countName").textContent="No competition scheduled";
+    document.getElementById("countDate").textContent="Your next goal will appear here.";return;
+  }
+  const today=new Date();today.setHours(0,0,0,0);
+  const target=new Date(next.date+"T00:00:00");
+  const days=Math.max(0,Math.ceil((target-today)/86400000));
+  document.getElementById("countNumber").textContent=days===0?"TODAY":days;
+  document.getElementById("countLabel").textContent=days===0?"Your competition is today":days===1?"day until your competition":"days until your competition";
+  document.getElementById("countName").textContent=next.name;
+  document.getElementById("countDate").textContent=formatDate(next.date)+(next.location?" · "+next.location:"");
+}
+function formatDate(s){
+  if(!s)return "";
+  const d=new Date(s+"T12:00:00");
+  return d.toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"});
+}
+function renderDances(){
+  const el=document.getElementById("danceList");
+  if(!data.dances.length){el.innerHTML='<div class="empty">No dances yet. Add your first dance to get started.</div>';return}
+  el.innerHTML=data.dances.map(d=>`
+    <div class="list-item">
+      <div class="list-top"><div><div class="list-title">${escapeHTML(d.name)}</div><div class="list-sub">${escapeHTML(d.style||"Style not added")}${d.song?" · "+escapeHTML(d.song):""}</div></div><span class="tag">${Number(d.progress)||0}% complete</span></div>
+      <div class="progress-track" style="margin:13px 0"><div class="progress-fill" style="width:${Math.max(0,Math.min(100,Number(d.progress)||0))}%"></div></div>
+      <div class="field" style="margin:0 0 10px"><label>Update completion: <strong id="progressText-${d.id}">${Number(d.progress)||0}%</strong></label><input type="range" min="0" max="100" value="${Number(d.progress)||0}" oninput="document.getElementById('progressText-${d.id}').textContent=this.value+'%'" onchange="updateDanceProgress('${d.id}',this.value)"></div>
+      ${d.notes?`<div class="list-sub">${escapeHTML(d.notes)}</div>`:""}
+      <div class="btn-row" style="margin-top:12px"><button class="btn small" onclick="editDance('${d.id}')">Edit</button><button class="btn small danger" onclick="deleteDance('${d.id}')">Delete</button></div>
+    </div>`).join("");
+}
+function openDanceModal(id){
+  document.getElementById("danceForm").reset();document.getElementById("danceId").value="";
+  document.getElementById("danceProgress").value=0;document.getElementById("danceProgressValue").textContent="0%";
+  document.getElementById("danceModalTitle").textContent="Add a Dance";
+  if(id)editDance(id);else openModal("danceModal");
+}
+function editDance(id){
+  const d=data.dances.find(x=>x.id===id);if(!d)return;
+  document.getElementById("danceId").value=d.id;
+  document.getElementById("danceName").value=d.name;
+  document.getElementById("danceStyle").value=d.style||"Jazz";
+  document.getElementById("danceSong").value=d.song||"";
+  document.getElementById("danceProgress").value=d.progress||0;
+  document.getElementById("danceProgressValue").textContent=(d.progress||0)+"%";
+  document.getElementById("danceNotes").value=d.notes||"";
+  document.getElementById("danceModalTitle").textContent="Edit Dance";
+  openModal("danceModal");
+}
+function updateDanceProgress(id,value){
+  const d=data.dances.find(x=>x.id===id);if(d){d.progress=Number(value);saveData()}
+}
+function deleteDance(id){
+  if(!confirm("Delete this dance?"))return;
+  data.dances=data.dances.filter(d=>d.id!==id);saveData();toast("Dance deleted");
+}
+document.getElementById("danceForm").addEventListener("submit",e=>{
+  e.preventDefault();const id=document.getElementById("danceId").value;
+  const obj={id:id||crypto.randomUUID(),name:document.getElementById("danceName").value.trim(),style:document.getElementById("danceStyle").value,song:document.getElementById("danceSong").value.trim(),progress:Number(document.getElementById("danceProgress").value),notes:document.getElementById("danceNotes").value.trim()};
+  if(id){const i=data.dances.findIndex(d=>d.id===id);if(i>=0)data.dances[i]=obj}
+  else data.dances.push(obj);
+  closeModal("danceModal");saveData();toast("Dance saved");
+});
+
+function renderPractice(){
+  const total=data.practices.reduce((s,p)=>s+Number(p.duration||0),0);
+  document.getElementById("practiceTotal").textContent=data.practices.length;
+  document.getElementById("practiceTotalMinutes").textContent=total;
+  const list=[...data.practices].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8);
+  document.getElementById("practiceHistory").innerHTML=list.length?list.map(p=>practiceHTML(p)).join(""):'<div class="empty">No sessions recorded yet.</div>';
+  document.getElementById("practiceDate").value=localDate(new Date());
+}
+function practiceHTML(p){
+  const dance=data.dances.find(d=>d.id===p.danceId);
+  return `<div class="list-item"><div class="list-top"><span class="list-title">${escapeHTML(p.what)}</span><span class="tag">${p.duration} min</span></div><div class="list-sub">${formatDate(p.date)} · ${escapeHTML(p.focus)} · ${escapeHTML(p.feeling||"")}${dance?"<br>Dance: "+escapeHTML(dance.name):""}</div>${p.next?`<div class="list-sub">Next focus: ${escapeHTML(p.next)}</div>`:""}${p.notes?`<div class="list-sub">${escapeHTML(p.notes)}</div>`:""}<div class="btn-row" style="margin-top:9px"><button class="btn small danger" onclick="deletePractice('${p.id}')">Delete</button></div></div>`;
+}
+document.getElementById("practiceForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  data.practices.push({id:crypto.randomUUID(),what:document.getElementById("practiceWhat").value.trim(),danceId:document.getElementById("practiceDance").value,duration:Number(document.getElementById("practiceDuration").value),date:document.getElementById("practiceDate").value,focus:document.getElementById("practiceFocus").value,feeling:document.getElementById("practiceFeeling").value,next:document.getElementById("practiceNext").value.trim(),notes:document.getElementById("practiceNotes").value.trim()});
+  e.target.reset();document.getElementById("practiceDate").value=localDate(new Date());saveData();toast("Practice session saved");
+});
+function deletePractice(id){
+  if(!confirm("Delete this practice session?"))return;
+  data.practices=data.practices.filter(p=>p.id!==id);saveData();toast("Practice session deleted");
+}
+
+function renderCalendar(){
+  const year=currentMonth.getFullYear(),month=currentMonth.getMonth();
+  document.getElementById("monthTitle").textContent=currentMonth.toLocaleDateString(undefined,{month:"long",year:"numeric"});
+  const first=new Date(year,month,1),start=new Date(year,month,1-first.getDay());
+  const grid=document.getElementById("calendarGrid");
+  const names=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+  grid.innerHTML=names.map(n=>`<div class="calendar-day-name">${n}</div>`).join("");
+  for(let i=0;i<42;i++){
+    const d=new Date(start);d.setDate(start.getDate()+i);
+    const key=localDate(d),events=data.events.filter(e=>e.date===key);
+    const cls=["day",d.getMonth()!==month?"other":"",key===selectedDate?"selected":"",key===localDate(new Date())?"today":""].join(" ");
+    grid.innerHTML+=`<button class="${cls}" onclick="selectDate('${key}')"><div class="day-num">${d.getDate()}</div><div class="day-dots">${events.slice(0,5).map(e=>`<span class="dot ${e.type.toLowerCase()}" title="${escapeHTML(e.type)}"></span>`).join("")}</div></button>`;
+  }
+  renderSelectedEvents();
+}
+function changeMonth(n){currentMonth.setMonth(currentMonth.getMonth()+n);renderCalendar()}
+function selectDate(s){selectedDate=s;currentMonth=new Date(s+"T12:00:00");renderCalendar()}
+function renderSelectedEvents(){
+  document.getElementById("selectedDateTitle").textContent=new Date(selectedDate+"T12:00:00").toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
+  const events=data.events.filter(e=>e.date===selectedDate).sort((a,b)=>(a.time||"").localeCompare(b.time||""));
+  document.getElementById("selectedEvents").innerHTML=events.length?events.map(e=>`
+    <div class="list-item"><div class="list-top"><span class="list-title">${escapeHTML(e.name)}</span><span class="tag ${e.type==="Competition"?"gold":e.type==="Performance"?"green":""}">${escapeHTML(e.type)}</span></div>
+    <div class="list-sub">${e.time?escapeHTML(e.time)+" · ":""}${escapeHTML(e.location||"Location not added")}</div>${e.notes?`<div class="list-sub">${escapeHTML(e.notes)}</div>`:""}
+    <div class="btn-row" style="margin-top:10px"><button class="btn small" onclick="editEvent('${e.id}')">Edit</button><button class="btn small danger" onclick="deleteEvent('${e.id}')">Delete</button></div></div>`).join(""):'<div class="empty">Nothing scheduled for this day.</div>';
+}
+function openEventModal(){
+  document.getElementById("eventForm").reset();document.getElementById("eventId").value="";
+  document.getElementById("eventDate").value=selectedDate;
+  document.getElementById("eventModalTitle").textContent="Add Calendar Event";openModal("eventModal");
+}
+function editEvent(id){
+  const e=data.events.find(x=>x.id===id);if(!e)return;
+  document.getElementById("eventId").value=e.id;
+  document.getElementById("eventName").value=e.name;
+  document.getElementById("eventType").value=e.type;
+  document.getElementById("eventDate").value=e.date;
+  document.getElementById("eventTime").value=e.time||"";
+  document.getElementById("eventLocation").value=e.location||"";
+  document.getElementById("eventNotes").value=e.notes||"";
+  document.getElementById("eventModalTitle").textContent="Edit Calendar Event";openModal("eventModal");
+}
+function deleteEvent(id){
+  if(!confirm("Delete this calendar event?"))return;
+  data.events=data.events.filter(e=>e.id!==id);saveData();toast("Event deleted");
+}
+document.getElementById("eventForm").addEventListener("submit",e=>{
+  e.preventDefault();const id=document.getElementById("eventId").value;
+  const obj={id:id||crypto.randomUUID(),name:document.getElementById("eventName").value.trim(),type:document.getElementById("eventType").value,date:document.getElementById("eventDate").value,time:document.getElementById("eventTime").value,location:document.getElementById("eventLocation").value.trim(),notes:document.getElementById("eventNotes").value.trim()};
+  if(id){const i=data.events.findIndex(x=>x.id===id);if(i>=0)data.events[i]=obj}else data.events.push(obj);
+  selectedDate=obj.date;currentMonth=new Date(obj.date+"T12:00:00");closeModal("eventModal");saveData();toast("Calendar event saved");
+});
+
+function openDB(){
+  return new Promise((resolve,reject)=>{
+    if(!("indexedDB" in window)){resolve(null);return}
+    const req=indexedDB.open(DB_NAME,1);
+    req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains("photos"))req.result.createObjectStore("photos")};
+    req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+  });
+}
+function putPhoto(id,blob){
+  return new Promise((resolve,reject)=>{
+    if(!photoDB){resolve();return}
+    const tx=photoDB.transaction("photos","readwrite");tx.objectStore("photos").put(blob,id);
+    tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);
+  });
+}
+function getPhoto(id){
+  return new Promise(resolve=>{
+    if(!photoDB||!id){resolve(null);return}
+    const req=photoDB.transaction("photos","readonly").objectStore("photos").get(id);
+    req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>resolve(null);
+  });
+}
+function deletePhoto(id){
+  if(!photoDB||!id)return;
+  photoDB.transaction("photos","readwrite").objectStore("photos").delete(id);
+}
+async function renderCostumes(){
+  const el=document.getElementById("costumeList");
+  if(!data.costumes.length){el.innerHTML='<div class="empty" style="grid-column:1/-1">No costumes added yet. Add a costume and keep its details here.</div>'}
+  else{
+    const cards=await Promise.all(data.costumes.map(async c=>{
+      const blob=await getPhoto(c.id);
+      const url=blob?URL.createObjectURL(blob):null;
+      const dance=data.dances.find(d=>d.id===c.danceId);
+      return `<div class="costume-card"><div class="costume-photo">${url?`<img src="${url}" alt="${escapeHTML(c.name)}">`:"No photo added"}</div>
+      <div class="costume-info"><h3>${escapeHTML(c.name)}</h3><span class="tag ${c.status==="Ready"?"green":c.status==="Needs alterations"?"red":"gold"}">${escapeHTML(c.status)}</span>
+      <p>${dance?"Dance: "+escapeHTML(dance.name):"Not assigned to a dance"}</p>
+      ${c.accessories?`<p><strong>Items:</strong> ${escapeHTML(c.accessories)}</p>`:""}${c.notes?`<p>${escapeHTML(c.notes)}</p>`:""}
+      <div class="btn-row" style="margin-top:10px"><button class="btn small" onclick="editCostume('${c.id}')">Edit</button><button class="btn small danger" onclick="deleteCostume('${c.id}')">Delete</button></div></div></div>`;
+    }));
+    el.innerHTML=cards.join("");
+  }
+  const needs=data.costumes.filter(c=>c.status!=="Ready");
+  document.getElementById("costumeSummary").innerHTML=needs.length?needs.map(c=>`<div class="list-item"><div class="list-top"><span class="list-title">${escapeHTML(c.name)}</span><span class="tag gold">${escapeHTML(c.status)}</span></div><div class="list-sub">${escapeHTML(c.accessories||"No accessory notes added")}</div></div>`).join(""):'<div class="empty">All your saved costumes are marked ready.</div>';
+}
+function openCostumeModal(){
+  document.getElementById("costumeForm").reset();document.getElementById("costumeId").value="";
+  document.getElementById("photoPreview").innerHTML="";pendingPhoto=null;
+  document.getElementById("costumeModalTitle").textContent="Add a Costume";openModal("costumeModal");
+}
+async function editCostume(id){
+  const c=data.costumes.find(x=>x.id===id);if(!c)return;
+  document.getElementById("costumeId").value=c.id;
+  document.getElementById("costumeName").value=c.name;
+  document.getElementById("costumeDance").value=c.danceId||"";
+  document.getElementById("costumeStatus").value=c.status||"Ready";
+  document.getElementById("costumeAccessories").value=c.accessories||"";
+  document.getElementById("costumeNotes").value=c.notes||"";
+  document.getElementById("costumePhoto").value="";
+  pendingPhoto=null;
+  const blob=await getPhoto(id);
+  document.getElementById("photoPreview").innerHTML=blob?`<img src="${URL.createObjectURL(blob)}" style="width:100%;max-height:130px;object-fit:contain;border-radius:8px">`:"";
+  document.getElementById("costumeModalTitle").textContent="Edit Costume";openModal("costumeModal");
+}
+document.getElementById("costumePhoto").addEventListener("change",e=>{
+  const file=e.target.files[0];if(!file)return;
+  if(!file.type.startsWith("image/")){toast("Please choose an image file");return}
+  if(file.size>12*1024*1024){toast("Please choose an image under 12 MB");e.target.value="";return}
+  pendingPhoto=file;
+  document.getElementById("photoPreview").innerHTML=`<img src="${URL.createObjectURL(file)}" style="width:100%;max-height:130px;object-fit:contain;border-radius:8px">`;
+});
+document.getElementById("costumeForm").addEventListener("submit",async e=>{
+  e.preventDefault();const id=document.getElementById("costumeId").value||crypto.randomUUID();
+  const old=data.costumes.find(c=>c.id===id);
+  const obj={id,name:document.getElementById("costumeName").value.trim(),danceId:document.getElementById("costumeDance").value,status:document.getElementById("costumeStatus").value,accessories:document.getElementById("costumeAccessories").value.trim(),notes:document.getElementById("costumeNotes").value.trim()};
+  if(pendingPhoto)await putPhoto(id,pendingPhoto);
+  if(old){const i=data.costumes.findIndex(c=>c.id===id);data.costumes[i]=obj}else data.costumes.push(obj);
+  closeModal("costumeModal");pendingPhoto=null;saveData();toast("Costume saved");
+});
+function deleteCostume(id){
+  if(!confirm("Delete this costume?"))return;
+  deletePhoto(id);data.costumes=data.costumes.filter(c=>c.id!==id);saveData();toast("Costume deleted");
+}
+
+function renderProgress(){
+  const total=data.practices.reduce((s,p)=>s+Number(p.duration||0),0);
+  const count=data.practices.length;
+  const completed=data.dances.filter(d=>Number(d.progress)===100).length;
+  document.getElementById("progressMinutes").textContent=total;
+  document.getElementById("progressSessions").textContent=count;
+  document.getElementById("progressAverage").textContent=count?Math.round(total/count):0;
+  document.getElementById("progressCompleted").textContent=completed;
+  const days=[];
+  for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const key=localDate(d);days.push({key,label:d.toLocaleDateString(undefined,{weekday:"short"}),minutes:data.practices.filter(p=>p.date===key).reduce((s,p)=>s+Number(p.duration||0),0)})}
+  const max=Math.max(30,...days.map(d=>d.minutes));
+  document.getElementById("weeklyChart").innerHTML=days.map(d=>`<div class="chart-col"><div class="chart-value">${d.minutes||""}</div><div class="chart-bar-wrap"><div class="chart-bar" style="height:${d.minutes/max*100}%"></div></div><div class="chart-label">${d.label}</div></div>`).join("");
+  document.getElementById("progressDanceList").innerHTML=data.dances.length?data.dances.map(d=>`<div><div class="list-top"><span class="list-title">${escapeHTML(d.name)}</span><span class="muted" style="font-size:11px">${d.progress||0}%</span></div><div class="progress-track" style="margin-top:8px"><div class="progress-fill" style="width:${d.progress||0}%"></div></div></div>`).join(""):'<div class="empty">Add dances to see their progress here.</div>';
+  const history=[...data.practices].sort((a,b)=>b.date.localeCompare(a.date));
+  document.getElementById("fullHistory").innerHTML=history.length?history.map(p=>practiceHTML(p)).join(""):'<div class="empty">Your practice history will appear here.</div>';
+}
+
+document.getElementById("todayLabel").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
+document.querySelectorAll(".modal-backdrop").forEach(el=>el.addEventListener("click",e=>{if(e.target===el)el.classList.remove("show")}));
+
+(async function init(){
+  loadData();
+  try{photoDB=await openDB()}catch(e){console.warn("Photo storage unavailable",e)}
+  document.getElementById("practiceDate").value=localDate(new Date());
+  renderAll();
+})();
+</script>
+</body>
+</html>
