@@ -122,7 +122,16 @@ hr{border:0;border-top:1px solid var(--border);margin:17px 0}
 .countdown-right{text-align:right}
 .countdown-right strong{font-size:14px}
 .countdown-right p{font-size:11px;color:var(--muted);margin:6px 0 0}
-.calendar-toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px;gap:10px}
+.calendar-toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px;gap:10px;flex-wrap:wrap}
+.calendar-filter{background:#f3fcfa;border:1px solid var(--border);color:var(--text);border-radius:9px;padding:8px 10px;font-size:11px}
+.calendar-legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--muted)}
+.legend-dot{width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.dot.audition{background:#a78bfa}.dot.workshop{background:#f0b45b}.dot.reminder{background:#e88ba8}.dot.other{background:#8b9ba5}
+.legend-dot.competition{background:#a6e58b}.legend-dot.rehearsal{background:#4bc7a0}.legend-dot.performance{background:#75d6a5}.legend-dot.audition{background:#a78bfa}.legend-dot.workshop{background:#f0b45b}.legend-dot.class{background:#82d9b2}
+.upcoming-event{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:12px;background:#f5fcfa;border:1px solid var(--border);border-radius:11px}
+.upcoming-event-main{min-width:0}.reminder-note{font-size:10px;color:var(--accent);margin-top:5px}
+.calendar-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .calendar-toolbar h2{font-size:17px;margin:0}
 .calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
 .calendar-day-name{text-align:center;color:var(--muted);font-size:10px;padding:9px 0}
@@ -337,13 +346,24 @@ hr{border:0;border-top:1px solid var(--border);margin:17px 0}
       <div class="calendar-toolbar">
         <button class="btn small" onclick="changeMonth(-1)">← Previous</button>
         <h2 id="monthTitle"></h2>
-        <div class="btn-row"><button class="btn small" onclick="changeMonth(1)">Next →</button><button class="btn primary small" onclick="openEventModal()">＋ Add Event</button></div>
+        <div class="calendar-actions"><button class="btn small" onclick="goToToday()">Today</button><button class="btn small" onclick="changeMonth(1)">Next →</button><button class="btn primary small" onclick="openEventModal()">＋ Add Event</button></div>
+      </div>
+      <div class="calendar-toolbar"><span class="muted" style="font-size:11px">Filter calendar</span>
+        <select class="calendar-filter" id="calendarFilter" aria-label="Filter calendar events"><option value="all">All event types</option><option>Competition</option><option>Rehearsal</option><option>Audition</option><option>Performance</option><option>Class</option><option>Workshop</option><option>Reminder</option><option>Other</option></select>
       </div>
       <div class="calendar-grid" id="calendarGrid"></div>
+      <div class="calendar-legend">
+        <span class="legend-item"><i class="legend-dot competition"></i>Competition</span><span class="legend-item"><i class="legend-dot rehearsal"></i>Rehearsal</span><span class="legend-item"><i class="legend-dot audition"></i>Audition</span><span class="legend-item"><i class="legend-dot performance"></i>Performance</span><span class="legend-item"><i class="legend-dot class"></i>Class</span><span class="legend-item"><i class="legend-dot workshop"></i>Workshop</span>
+      </div>
     </div>
     <div class="card event-detail">
       <div class="card-heading"><div><h2 id="selectedDateTitle">Selected Day</h2><small>Your events for this date</small></div><button class="btn small" onclick="openEventModal()">＋ Add Event</button></div>
       <div id="selectedEvents" class="item-list"></div>
+    </div>
+    <div class="card section-gap">
+      <div class="card-heading"><div><h2>Upcoming Events &amp; Reminders</h2><small>Keep track of what's next.</small></div><button class="btn small" id="enableNotificationsBtn" onclick="enableEventNotifications()">Enable notifications</button></div>
+      <div id="upcomingCalendarEvents" class="item-list"></div>
+      <p class="muted" style="font-size:10px;line-height:1.5;margin:14px 0 0">Reminders appear while Dance it is open. Browser notifications require permission and this page to remain open.</p>
     </div>
   </section>
 
@@ -418,14 +438,16 @@ hr{border:0;border-top:1px solid var(--border);margin:17px 0}
   <div class="modal-head"><h2 id="eventModalTitle">Add Calendar Event</h2><button class="close" onclick="closeModal('eventModal')">×</button></div>
   <form id="eventForm">
    <input type="hidden" id="eventId">
-   <div class="field"><label>Event Name</label><input id="eventName" required placeholder="e.g. Saturday rehearsal"></div>
+   <div class="field"><label>Event Name</label><input id="eventName" required placeholder="e.g. Regional dance competition"></div>
    <div class="form-grid">
-    <div class="field"><label>Event Type</label><select id="eventType"><option>Class</option><option>Rehearsal</option><option>Competition</option><option>Performance</option><option>Audition</option><option>Workshop</option><option>Other</option></select></div>
+    <div class="field"><label>Event Type</label><select id="eventType"><option>Competition</option><option>Rehearsal</option><option>Audition</option><option>Performance</option><option>Class</option><option>Workshop</option><option>Reminder</option><option>Other</option></select></div>
     <div class="field"><label>Date</label><input id="eventDate" type="date" required></div>
-    <div class="field"><label>Time</label><input id="eventTime" type="time"></div>
-    <div class="field"><label>Location</label><input id="eventLocation" placeholder="Studio, venue, etc."></div>
+    <div class="field"><label>Start time</label><input id="eventTime" type="time"></div>
+    <div class="field"><label>End time</label><input id="eventEndTime" type="time"></div>
+    <div class="field full"><label>Location</label><input id="eventLocation" placeholder="Studio, venue, etc."></div>
    </div>
-   <div class="field"><label>Notes</label><textarea id="eventNotes" placeholder="What should you bring? Any details to remember?"></textarea></div>
+   <div class="field"><label>Reminder</label><select id="eventReminder"><option value="">No reminder</option><option value="0">At event time</option><option value="15">15 minutes before</option><option value="60">1 hour before</option><option value="1440">1 day before</option></select><small class="muted">You can receive an alert while Dance it is open.</small></div>
+   <div class="field"><label>Notes / What to bring</label><textarea id="eventNotes" placeholder="Costume, shoes, water, paperwork, details to remember..."></textarea></div>
    <div class="btn-row"><button class="btn primary" type="submit">Save Event</button><button class="btn" type="button" onclick="closeModal('eventModal')">Cancel</button></div>
   </form>
  </div>
@@ -667,6 +689,10 @@ function deletePractice(id){
   data.practices=data.practices.filter(p=>p.id!==id);saveData();toast("Practice session deleted");
 }
 
+function getFilteredEvents(events){
+  const filter=document.getElementById("calendarFilter")?.value||"all";
+  return filter==="all"?events:events.filter(e=>e.type===filter);
+}
 function renderCalendar(){
   const year=currentMonth.getFullYear(),month=currentMonth.getMonth();
   document.getElementById("monthTitle").textContent=currentMonth.toLocaleDateString(undefined,{month:"long",year:"numeric"});
@@ -676,22 +702,43 @@ function renderCalendar(){
   grid.innerHTML=names.map(n=>`<div class="calendar-day-name">${n}</div>`).join("");
   for(let i=0;i<42;i++){
     const d=new Date(start);d.setDate(start.getDate()+i);
-    const key=localDate(d),events=data.events.filter(e=>e.date===key);
+    const key=localDate(d),events=getFilteredEvents(data.events.filter(e=>e.date===key));
     const cls=["day",d.getMonth()!==month?"other":"",key===selectedDate?"selected":"",key===localDate(new Date())?"today":""].join(" ");
     grid.innerHTML+=`<button class="${cls}" onclick="selectDate('${key}')"><div class="day-num">${d.getDate()}</div><div class="day-dots">${events.slice(0,5).map(e=>`<span class="dot ${e.type.toLowerCase()}" title="${escapeHTML(e.type)}"></span>`).join("")}</div></button>`;
   }
-  renderSelectedEvents();
+  renderSelectedEvents();renderUpcomingCalendarEvents();
 }
 function changeMonth(n){currentMonth.setMonth(currentMonth.getMonth()+n);renderCalendar()}
+function goToToday(){selectedDate=localDate(new Date());currentMonth=new Date();renderCalendar()}
 function selectDate(s){selectedDate=s;currentMonth=new Date(s+"T12:00:00");renderCalendar()}
+function reminderLabel(e){
+  if(e.reminderMinutes===null||e.reminderMinutes===undefined||e.reminderMinutes==="")return "No reminder set";
+  const n=Number(e.reminderMinutes);
+  return n===0?"Reminder at event time":n===15?"Reminder 15 minutes before":n===60?"Reminder 1 hour before":"Reminder 1 day before";
+}
+function eventTimeLabel(e){
+  if(!e.time&&!e.endTime)return "Time not added";
+  if(e.time&&e.endTime)return formatTime(e.time)+" – "+formatTime(e.endTime);
+  return formatTime(e.time||e.endTime);
+}
 function renderSelectedEvents(){
   document.getElementById("selectedDateTitle").textContent=new Date(selectedDate+"T12:00:00").toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
-  const events=data.events.filter(e=>e.date===selectedDate).sort((a,b)=>(a.time||"").localeCompare(b.time||""));
+  const events=getFilteredEvents(data.events.filter(e=>e.date===selectedDate)).sort((a,b)=>(a.time||"").localeCompare(b.time||""));
   document.getElementById("selectedEvents").innerHTML=events.length?events.map(e=>`
     <div class="list-item"><div class="list-top"><span class="list-title">${escapeHTML(e.name)}</span><span class="tag ${e.type==="Competition"?"gold":e.type==="Performance"?"green":""}">${escapeHTML(e.type)}</span></div>
-    <div class="list-sub">${e.time?escapeHTML(e.time)+" · ":""}${escapeHTML(e.location||"Location not added")}</div>${e.notes?`<div class="list-sub">${escapeHTML(e.notes)}</div>`:""}
+    <div class="list-sub">${escapeHTML(eventTimeLabel(e))} · ${escapeHTML(e.location||"Location not added")}</div>
+    <div class="reminder-note">${escapeHTML(reminderLabel(e))}</div>${e.notes?`<div class="list-sub">${escapeHTML(e.notes)}</div>`:""}
     <div class="btn-row" style="margin-top:10px"><button class="btn small" onclick="editEvent('${e.id}')">Edit</button><button class="btn small danger" onclick="deleteEvent('${e.id}')">Delete</button></div></div>`).join(""):'<div class="empty">Nothing scheduled for this day.</div>';
 }
+function renderUpcomingCalendarEvents(){
+  const today=localDate(new Date());
+  const upcoming=[...data.events].filter(e=>e.date>=today).sort((a,b)=>(a.date+(a.time||"")).localeCompare(b.date+(b.time||""))).slice(0,8);
+  document.getElementById("upcomingCalendarEvents").innerHTML=upcoming.length?upcoming.map(e=>`
+    <div class="upcoming-event"><div class="upcoming-event-main"><div class="list-top"><span class="list-title">${escapeHTML(e.name)}</span><span class="tag ${e.type==="Competition"?"gold":e.type==="Performance"?"green":""}">${escapeHTML(e.type)}</span></div>
+    <div class="list-sub">${formatDate(e.date)} · ${escapeHTML(eventTimeLabel(e))}${e.location?" · "+escapeHTML(e.location):""}</div><div class="reminder-note">${escapeHTML(reminderLabel(e))}</div></div>
+    <button class="btn small" onclick="selectDate('${e.date}')">View</button></div>`).join(""):'<div class="empty">No upcoming events yet. Add a competition, rehearsal, audition, or reminder.</div>';
+}
+document.getElementById("calendarFilter").addEventListener("change",renderCalendar);
 function openEventModal(){
   document.getElementById("eventForm").reset();document.getElementById("eventId").value="";
   document.getElementById("eventDate").value=selectedDate;
@@ -704,7 +751,9 @@ function editEvent(id){
   document.getElementById("eventType").value=e.type;
   document.getElementById("eventDate").value=e.date;
   document.getElementById("eventTime").value=e.time||"";
+  document.getElementById("eventEndTime").value=e.endTime||"";
   document.getElementById("eventLocation").value=e.location||"";
+  document.getElementById("eventReminder").value=e.reminderMinutes===null||e.reminderMinutes===undefined?"":String(e.reminderMinutes);
   document.getElementById("eventNotes").value=e.notes||"";
   document.getElementById("eventModalTitle").textContent="Edit Calendar Event";openModal("eventModal");
 }
@@ -714,10 +763,36 @@ function deleteEvent(id){
 }
 document.getElementById("eventForm").addEventListener("submit",e=>{
   e.preventDefault();const id=document.getElementById("eventId").value;
-  const obj={id:id||crypto.randomUUID(),name:document.getElementById("eventName").value.trim(),type:document.getElementById("eventType").value,date:document.getElementById("eventDate").value,time:document.getElementById("eventTime").value,location:document.getElementById("eventLocation").value.trim(),notes:document.getElementById("eventNotes").value.trim()};
+  const time=document.getElementById("eventTime").value,endTime=document.getElementById("eventEndTime").value;
+  if(time&&endTime&&endTime<=time){toast("End time must be after start time");return}
+  const reminder=document.getElementById("eventReminder").value;
+  const obj={id:id||crypto.randomUUID(),name:document.getElementById("eventName").value.trim(),type:document.getElementById("eventType").value,date:document.getElementById("eventDate").value,time,endTime,reminderMinutes:reminder===""?null:Number(reminder),location:document.getElementById("eventLocation").value.trim(),notes:document.getElementById("eventNotes").value.trim()};
   if(id){const i=data.events.findIndex(x=>x.id===id);if(i>=0)data.events[i]=obj}else data.events.push(obj);
-  selectedDate=obj.date;currentMonth=new Date(obj.date+"T12:00:00");closeModal("eventModal");saveData();toast("Calendar event saved");
+  selectedDate=obj.date;currentMonth=new Date(obj.date+"T12:00:00");closeModal("eventModal");saveData();toast("Calendar event saved");checkEventReminders();
 });
+async function enableEventNotifications(){
+  if(!("Notification" in window)){toast("This browser does not support notifications");return}
+  const permission=await Notification.requestPermission();
+  const btn=document.getElementById("enableNotificationsBtn");
+  if(permission==="granted"){btn.textContent="Notifications enabled";toast("Browser notifications enabled");checkEventReminders()}
+  else{btn.textContent=permission==="denied"?"Notifications blocked":"Enable notifications";toast("Notification permission was not granted")}
+}
+function checkEventReminders(){
+  if(!("Notification" in window))return;
+  const now=new Date();
+  data.events.forEach(e=>{
+    if(e.reminderMinutes===null||e.reminderMinutes===undefined||!e.time)return;
+    const eventAt=new Date(e.date+"T"+e.time);
+    const remindAt=new Date(eventAt.getTime()-Number(e.reminderMinutes)*60000);
+    const logKey="danceItReminder_"+e.id+"_"+e.date;
+    if(now>=remindAt&&now<=eventAt&&!localStorage.getItem(logKey)){
+      const message=e.name+" starts "+(e.reminderMinutes===0?"now":e.reminderMinutes===15?"in 15 minutes":e.reminderMinutes===60?"in 1 hour":"tomorrow")+".";
+      if(Notification.permission==="granted")new Notification("Dance it reminder",{body:message});
+      else toast(message);
+      localStorage.setItem(logKey,"sent");
+    }
+  });
+}
 
 function openDB(){
   return new Promise((resolve,reject)=>{
@@ -828,6 +903,10 @@ document.querySelectorAll(".modal-backdrop").forEach(el=>el.addEventListener("cl
   try{photoDB=await openDB()}catch(e){console.warn("Photo storage unavailable",e)}
   document.getElementById("practiceDate").value=localDate(new Date());
   renderAll();
+  const notificationBtn=document.getElementById("enableNotificationsBtn");
+  if("Notification" in window&&Notification.permission==="granted")notificationBtn.textContent="Notifications enabled";
+  checkEventReminders();
+  setInterval(checkEventReminders,30000);
 })();
 </script>
 </body>
